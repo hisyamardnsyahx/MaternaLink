@@ -16,7 +16,7 @@ services:
       AI_SERVICE_TIMEOUT_MS: 30000
       AI_LAYER2_TIMEOUT_MS: 600000
       SPEECH_STT_SERVICE_URL: http://speech-stt:8002
-      SPEECH_STT_TIMEOUT_MS: 120000
+      SPEECH_STT_TIMEOUT_MS: 600000
       RUN_SEED: "true"
     ports:
       - "3001:3001"
@@ -38,7 +38,7 @@ services:
       context: .
       dockerfile: services/speech-stt/Dockerfile
     environment:
-      STT_MODEL_SIZE: turbo
+      STT_MODEL_SIZE: base
       STT_DEVICE: cpu
       STT_COMPUTE_TYPE: int8
     ports:

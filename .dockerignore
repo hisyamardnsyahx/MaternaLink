@@ -1,21 +1,30 @@
+.git
+.github
+.worktrees
+.pnpm-store
+.editorconfig
 node_modules
 **/node_modules
 dist
 **/dist
 .next
 **/.next
-.git
-.worktrees
 .env
 .env.*
 !.env.example
+apps/*/.env
+apps/*/.env.*
+!apps/*/.env.example
 coverage
-npm-debug.log
-pnpm-debug.log
-Dockerfile
-docker-compose*.yml
+output
+apps/web/output
+__pycache__
+**/__pycache__
+*.pyc
+*.log
+*.md
 DATASET DIAGRAM.pdf
 Master Data.pdf
 Problem Research .pdf
 Rancangan.pdf
-docs/superpowers
+docs

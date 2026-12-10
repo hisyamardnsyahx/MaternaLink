@@ -2,439 +2,118 @@
 
 # MaternaLink
 
-Full-stack maternal health operations app for patient intake, ANC examination, medicine needs forecasting, LPLPO planning, IFK allocation, and distribution risk simulation.
+**End-to-end maternal health operations platform for Puskesmas ANC intake, AI-assisted medicine demand forecasting, predictive LPLPO planning, and equitable IFK distribution.**
 
-![NestJS](https://img.shields.io/badge/NestJS-10.4-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma-5.22-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+[![NestJS](https://img.shields.io/badge/NestJS-10.4-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)](https://nestjs.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-5.22-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![FastAPI](https://img.shields.io/badge/Speech_STT-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+
+<p>
+  <a href="#overview">Overview</a> •
+  <a href="#key-capabilities">Features</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#quick-start">Quick Start</a> •
+  <a href="#environment-variables">Configuration</a> •
+  <a href="#api-reference">API Reference</a> •
+  <a href="#production-deployment">Deployment</a> •
+  <a href="#contributing">Contributing</a>
+</p>
 
 </div>
 
+---
+
 ## Overview
 
-MaternaLink models an end-to-end puskesmas and IFK workflow from patient registration to AI-assisted medicine allocation. The repository contains:
+**MaternaLink** unifies maternal healthcare facility operations across **Puskesmas** (community health centers) and **IFK** (district pharmacy warehouses) into a single operational loop—from patient registration and voice-assisted antenatal care (ANC) examination to AI-driven demand forecasting, predictive LPLPO generation, and weather-aware medicine distribution.
 
-- NestJS REST API with Prisma and PostgreSQL.
-- Next.js dashboard for bidan, IFK, and super admin workflows.
-- Docker Compose stack for local API, web, speech-to-text service, and database.
-- Hosted AI integration with deterministic fallbacks for presentation-ready flows.
-- Demo seed data and e2e tests.
+### Services & Endpoints
 
-Default local URLs:
+| Service | Local Development | Production Host Port | Purpose |
+|---|---|:---:|---|
+| **Web Dashboard** | `http://localhost:3000` | `41873` | Next.js multi-role dashboard (Bidan, IFK, Super Admin) |
+| **REST API** | `http://localhost:3001/api` | `41874` | NestJS backend, auth, Prisma ORM, AI & STT orchestration |
+| **Swagger Docs** | `http://localhost:3001/api/docs` | `/api/docs` | Interactive OpenAPI documentation |
+| **Speech STT** | `http://localhost:8002` | `41875` | Local Python/FastAPI speech-to-text transcription service |
+| **PostgreSQL** | `localhost:55432` | internal | Primary relational database |
+| **Hosted AI API** | `https://azrilfahmiardi-maternalink-ai.hf.space` | external | Layer 0 extraction, Layer 1 forecast, Layer 2 allocation |
 
-| Service | URL |
-|---|---|
-| Web dashboard | `http://localhost:3000` |
-| API base | `http://localhost:3001/api` |
-| Swagger docs | `http://localhost:3001/api/docs` |
-| Hosted AI API | `https://azrilfahmiardi-maternalink-ai.hf.space` |
-| Speech STT service | `http://localhost:8002` |
-| PostgreSQL | `localhost:55432` |
+---
 
-Production ports used by `podman-compose.prod.yml`:
+## Key Capabilities
 
-| Service | Host port |
-|---|---:|
-| Web | `41873` |
-| API | `41874` |
-| Speech STT | `41875` |
+### Clinical & ANC Operations (`BIDAN_PUSKESMAS`)
+- **Patient Intake & Queue Management**: Dynamic patient registration fields, pregnancy risk profiling, daily queue tracking, and structured ANC examination records.
+- **Voice-to-Text Examination**: In-browser audio recording proxied to the local `speech-stt` service to transcribe anamnesis and pre-fill draft clinical fields.
+- **Monthly Clinical & Stock Inputs**: Upsert workflows for diagnosis counts, maternal symptoms, facility context, stock levels, and raw anamnesis transcripts.
 
-## Demo Login
+### AI Forecasting & Predictive LPLPO
+- **Hybrid Demand Forecasting**: Integrates with the hosted MaternaLink AI API (Layer 0–2) with automatic deterministic fallback when offline or when remote calls time out.
+- **Async Workflow Jobs**: Long-running forecast, LPLPO, and IFK allocation pipelines execute asynchronously with state polling.
+- **Predictive LPLPO**: Automatically generates medicine requisition rows and days-of-stock metrics from forecast outputs.
 
-Seeded users all use password `password123`.
+### IFK Distribution & Risk Monitoring (`IFK_ADMIN`)
+- **Interactive Recommendation Review**: Drag-and-drop priority reordering, quantity adjustment with audit reasons, approval/rejection, and revision requests.
+- **Route & Cold-Chain Simulation**: Integrates Open-Meteo weather forecasts with facility coordinates and Leaflet maps to simulate route disruptions and cold-chain alerts.
+- **Shipment Tracking**: End-to-end delivery status timeline and decision history audit trail.
 
-| Username | Role | Landing route |
-|---|---|---|
-| `admin` | `SUPER_ADMIN` | `/admin` |
-| `bidan` | `BIDAN_PUSKESMAS` | `/dashboard` |
-| `ifk` | `IFK_ADMIN` | `/ifk` |
+### Administration & Platform (`SUPER_ADMIN`)
+- **Master Data Management**: Full CRUD for health centers, medicines, clinical conditions, symptoms, facility readiness profiles, and user accounts, plus automated AI master-data sync.
+- **Role-Based Access Control**: HMAC-signed `maternalink_session` HTTP cookie authentication with Next.js middleware and NestJS role guards.
+- **Localization & Offline Readiness**: English/Indonesian (`next-intl`) UI & localized medicine naming, plus Progressive Web App (PWA) manifest and service worker support.
 
-## Features
-
-- Puskesmas, medicine, clinical condition, and symptom master data.
-- Session-cookie authentication with role-based dashboard routing.
-- Super admin screens for users, health centers, medicine list, and facility profiles.
-- Patient registration with dynamic fields, pregnancy profile, patient queue, and examination records.
-- Monthly diagnosis, symptom, context, stock, and anamnesis inputs.
-- Deterministic demand forecast per puskesmas and period.
-- Hosted AI demand forecast with local fallback when the remote service is unavailable.
-- Async hosted AI workflow jobs for forecast, LPLPO, and IFK recommendation generation.
-- Voice examination recording through browser microphone and local speech-to-text service.
-- Predictive LPLPO generation from forecast output.
-- IFK recommendation review with reorder, quantity edit, approve/reject, revision request, and shipment tracking.
-- Allocation plan simulation with weather, route disruption, and cold-chain alerts.
-- Responsive dashboard pages for overview, queue, patients, forecast calendar, medicine needs, delivery, IFK, and admin flows.
+---
 
 ## Tech Stack
 
-| Area | Stack |
+| Layer | Technologies |
 |---|---|
-| Monorepo | pnpm workspace |
-| API | NestJS 10, TypeScript, Swagger |
-| Database | PostgreSQL 16, Prisma 5 |
-| Web | Next.js 15, React 18, Ant Design 5, Leaflet |
-| Auth | HMAC signed `maternalink_session` cookie, role guard middleware |
-| Test | Jest, Supertest |
-| Local runtime | Docker Compose, Python speech STT container |
-| Production runtime | GitHub Actions, GHCR images, Podman Compose |
-
-## Repository Structure
-
-```text
-.
-+-- apps
-|   +-- api          # NestJS API, Prisma schema, migrations, seed, e2e test
-|   +-- web          # Next.js dashboard and UI assets
-+-- services
-|   +-- speech-stt   # Python/FastAPI speech-to-text service
-+-- docker-compose.yml
-+-- Dockerfile       # API Docker build
-+-- podman-compose.prod.yml
-+-- package.json     # Root pnpm scripts
-+-- pnpm-workspace.yaml
-```
-
-## Quick Start With Docker
-
-Requirements:
-
-- Docker Desktop
-- pnpm only needed if you also run local host commands
-
-Run full stack:
-
-```bash
-docker compose up --build
-```
-
-Compose starts:
-
-1. PostgreSQL on host port `55432`.
-2. API on host port `3001`.
-3. Web dashboard on host port `3000`.
-4. Speech STT service on host port `8002`.
-5. Prisma migrations through API entrypoint.
-6. Demo seed data when `RUN_SEED=true`.
-
-Stop stack:
-
-```bash
-docker compose down
-```
-
-Reset database volume:
-
-```bash
-docker compose down -v
-docker compose up --build
-```
-
-## Local Development
-
-Requirements:
-
-- Node.js 20 or newer
-- pnpm
-- Docker Desktop for PostgreSQL
-
-Install dependencies:
-
-```bash
-pnpm install
-```
-
-Create env files:
-
-```bash
-copy apps\api\.env.example apps\api\.env
-copy apps\web\.env.example apps\web\.env
-```
-
-The API also reads a root `.env` for shared deployment values such as `JWT_SECRET`, `WEB_ORIGIN`, and AI/STT URLs. Values in the process environment take precedence over file values.
-
-Start PostgreSQL only:
-
-```bash
-docker compose up -d postgres
-```
-
-Generate Prisma client, run migration, and seed demo data:
-
-```bash
-pnpm run prisma:generate
-pnpm run prisma:migrate -- --name init_normalized_schema
-pnpm run prisma:seed
-```
-
-Run API and web in one command:
-
-```bash
-pnpm run dev
-```
-
-Or run separately:
-
-```bash
-pnpm run dev:api
-pnpm run dev:web
-```
-
-## Environment Variables
-
-### API
-
-File: `apps/api/.env`
-
-| Variable | Required | Default/example | Description |
-|---|:---:|---|---|
-| `DATABASE_URL` | Yes | `postgresql://maternalink:maternalink@localhost:55432/maternalink?schema=public` | Prisma PostgreSQL connection string. |
-| `JWT_SECRET` | Recommended | development fallback | Secret used to sign the `maternalink_session` cookie. Set this in production. |
-| `PORT` | No | `3001` | NestJS HTTP port. |
-| `RUN_SEED` | No | `true` | Docker entrypoint runs seed data when set to `true`. |
-| `WEB_ORIGIN` | No | `http://localhost:3000` | CORS origin allowed to send credentialed auth requests. |
-| `AI_MODE` | No | `remote` | `remote` calls the hosted Hugging Face AI API; `fallback` skips external calls for offline development. |
-| `AI_SERVICE_BASE_URL` | No | `https://azrilfahmiardi-maternalink-ai.hf.space` | Hosted MaternaLink AI base URL. |
-| `AI_SERVICE_TIMEOUT_MS` | No | `30000` | Timeout for health, Layer 0, and Layer 1 AI calls. |
-| `AI_LAYER2_TIMEOUT_MS` | No | `600000` | Timeout for long Layer 2 allocation calls. |
-| `AI_MASTER_AUTO_SYNC` | No | `true` | Enables automatic hosted AI master-data sync on API startup and schedule. Set to `false` to disable. |
-| `AI_MASTER_SYNC_INTERVAL_MS` | No | `86400000` | Interval for automatic hosted AI master-data sync. |
-| `OPEN_METEO_FORECAST_URL` | No | `https://api.open-meteo.com/v1/forecast` | Weather forecast endpoint for distribution route risk simulation. |
-| `OPEN_METEO_TIMEOUT_MS` | No | `7000` | Timeout for Open-Meteo calls. |
-| `SPEECH_STT_SERVICE_URL` | No | `http://localhost:8002` | Python speech-to-text service used for voice examination recording. |
-| `SPEECH_STT_TIMEOUT_MS` | No | `120000` | Timeout for speech-to-text transcription calls. |
-| `SESSION_COOKIE_SECURE` | No | `false` | Set to `true` only when serving the app through HTTPS. |
-
-### Web
-
-File: `apps/web/.env`
-
-| Variable | Required | Default/example | Description |
-|---|:---:|---|---|
-| `NEXT_PUBLIC_API_BASE_URL` | No | `http://localhost:3001/api` locally, `/api` in production | Browser-facing API base URL used by the dashboard. |
-| `API_INTERNAL_BASE_URL` | No | `http://localhost:3001/api` locally, `http://api:3001/api` in containers | Server-side Next.js rewrite target for `/api/:path*`. |
-| `JWT_SECRET` | Recommended | development fallback | Must match API `JWT_SECRET` so middleware can verify the session cookie. |
-
-In production, `NEXT_PUBLIC_API_BASE_URL=/api` lets the web container proxy API calls through the Next.js rewrite to `API_INTERNAL_BASE_URL`. This avoids exposing the internal API hostname to the browser.
-
-Do not commit real production credentials or secrets.
-
-## Root Scripts
-
-| Command | Description |
-|---|---|
-| `pnpm run dev` | Run API and web dev servers in parallel. |
-| `pnpm run dev:api` | Run NestJS API in watch mode. |
-| `pnpm run dev:web` | Run Next.js dashboard on port `3000`. |
-| `pnpm run build` | Build API then web. |
-| `pnpm run build:api` | Build API only. |
-| `pnpm run build:web` | Build web only. |
-| `pnpm run start:api` | Start compiled API from `dist`. |
-| `pnpm run test:e2e` | Run API e2e tests. |
-| `pnpm run prisma:generate` | Generate Prisma client. |
-| `pnpm run prisma:migrate` | Run Prisma dev migration. |
-| `pnpm run prisma:deploy` | Deploy existing Prisma migrations. |
-| `pnpm run prisma:seed` | Seed demo data. |
-
-## Web Pages
-
-| Route | Purpose |
-|---|---|
-| `/login` | Username/password login. |
-| `/admin` | Super admin dashboard. |
-| `/admin/users` | User account management. |
-| `/admin/health-centers` | Puskesmas/health-center master data. |
-| `/admin/medicines` | Medicine master data. |
-| `/admin/facility-profiles` | Facility profile and readiness data. |
-| `/dashboard` | Main dashboard overview. |
-| `/patients` | Patient list. |
-| `/patients/new` | Add patient method selection. |
-| `/patients/new/manual` | Manual patient registration. |
-| `/queue` | Patient queue. |
-| `/queue/examination` | Patient examination form. |
-| `/forecast-calendar` | Prediction calendar and demo workflow runner. |
-| `/medicine-needs` | Medicine needs/LPLPO view. |
-| `/deliveries` | Distribution workflow route. |
-| `/ifk` | IFK dashboard. |
-| `/ifk/recommendations` | IFK recommendation review with drag/drop reorder. |
-| `/ifk/clinics` | Clinic delivery context. |
-| `/ifk/environment` | Environment/risk context view. |
-
-Role entry routes are `/admin` for super admin, `/dashboard` for bidan, and `/ifk` for IFK.
-
-## Hosted AI Integration
-
-The backend calls the hosted MaternaLink AI API directly. The frontend never calls Hugging Face directly.
-
-For Layer 1 forecast, the API automatically falls back to a local deterministic forecast when `AI_MODE` is not `remote`, or when the hosted AI forecast endpoint returns an error or times out. This keeps `/api/forecast/ai/run` usable during demos even if the remote AI service is unavailable.
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/health` | Service status. |
-| `POST` | `/api/v1/layer0/extract` | Symptom extraction and condition estimates. |
-| `POST` | `/api/v1/layer1/forecast` | Drug demand forecast per facility and medicine. |
-| `POST` | `/api/v1/layer2/allocate` | Equitable allocation and justifications. |
-
-Voice examination recording is handled by a separate local Python service at `services/speech-stt`. The web app records audio with `MediaRecorder`, uploads it to the Nest API (`POST /api/speech/transcribe`), then the API proxies the audio to `SPEECH_STT_SERVICE_URL/v1/stt/transcribe` and returns a transcript plus draft examination fields for review.
-
-Browser microphone access only works on secure origins: `https://...` or `localhost`. If the deployed app is opened through plain `http://IP:port`, browsers will block `getUserMedia`; use HTTPS/domain for production voice recording.
-
-Layer 2 may take several minutes, so `/api/workflow/demo/run` and `/api/workflow/ai/run` start async backend jobs. Poll `/api/workflow/demo/state` or `/api/workflow/ai/state` for progress and final recommendation output.
-
-## Production Deploy
-
-Pushes to `main` run `.github/workflows/deploy-vps.yml`.
-
-The workflow:
-
-1. Builds API, web, and speech STT images.
-2. Pushes them to GitHub Container Registry.
-3. SSHes into the VPS.
-4. Pulls the exact commit-tagged images.
-5. Starts `podman-compose.prod.yml` with API on `41874`, web on `41873`, and speech STT on `41875`.
-
-Current production setup expects a reverse proxy, such as Caddy, to terminate HTTP/HTTPS and forward:
-
-| Public path | Upstream |
-|---|---|
-| `/` | web `127.0.0.1:41873` |
-| `/api/*` | API `127.0.0.1:41874` |
-| `/docs` or `/api/docs` | API Swagger docs |
-
-Production requires `POSTGRES_PASSWORD`, `DATABASE_URL`, and `JWT_SECRET`. Keep `WEB_ORIGIN` aligned with the public web origin and set `SESSION_COOKIE_SECURE=true` only when users access the app through HTTPS.
-
-The web Docker image must include `apps/web/public`; static UI assets under `/figma-*` are served from there in production.
-
-## API Modules
-
-All endpoints use the `/api` global prefix.
-
-### Master
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/master/puskesmas` | List puskesmas master data. |
-| `POST` | `/api/master/ai/sync` | Sync master data from hosted AI service. |
-| `GET` | `/api/master/ai/sync/status` | Get latest hosted AI master-data sync state. |
-| `POST` | `/api/master/puskesmas` | Create puskesmas master data. |
-| `PATCH` | `/api/master/puskesmas/:id` | Update puskesmas master data. |
-| `DELETE` | `/api/master/puskesmas/:id` | Delete puskesmas master data. |
-| `GET` | `/api/master/obat` | List medicine master data. |
-| `POST` | `/api/master/obat` | Create medicine master data. |
-| `PATCH` | `/api/master/obat/:id` | Update medicine master data. |
-| `DELETE` | `/api/master/obat/:id` | Delete medicine master data. |
-| `GET` | `/api/master/kondisi` | List clinical conditions. |
-| `GET` | `/api/master/gejala` | List maternal symptoms. |
-
-### Auth, Patients, Queue, Examinations
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/auth/login` | Login and set `maternalink_session` cookie. |
-| `POST` | `/api/auth/logout` | Clear session cookie. |
-| `GET` | `/api/auth/me` | Return current authenticated user. |
-| `GET` | `/api/auth/users` | List user accounts. |
-| `POST` | `/api/auth/users` | Create user account. |
-| `PATCH` | `/api/auth/users/:id` | Update user account. |
-| `DELETE` | `/api/auth/users/:id` | Delete or deactivate user account. |
-| `POST` | `/api/patients` | Create patient and pregnancy profile. |
-| `GET` | `/api/patients` | List patients. |
-| `GET` | `/api/patients/:id` | Get patient detail. |
-| `PATCH` | `/api/patients/:id` | Update patient. |
-| `DELETE` | `/api/patients/:id` | Delete patient. |
-| `POST` | `/api/queue` | Add patient to queue. |
-| `GET` | `/api/queue/today` | List today's queue. |
-| `GET` | `/api/queue` | List queue entries. |
-| `PATCH` | `/api/queue/:id/status` | Update queue status. |
-| `DELETE` | `/api/queue/:id` | Remove queue entry. |
-| `POST` | `/api/examinations` | Create examination. |
-| `POST` | `/api/examinations/ai/draft` | Generate draft examination fields from text/transcript. |
-| `GET` | `/api/examinations` | List examinations. |
-| `GET` | `/api/examinations/:id` | Get examination detail. |
-| `PATCH` | `/api/examinations/:id` | Update examination. |
-| `DELETE` | `/api/examinations/:id` | Delete examination. |
-| `POST` | `/api/speech/transcribe` | Transcribe uploaded audio through the speech STT service. |
-
-### Inputs
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/inputs/diagnosis` | Upsert monthly diagnosis input. |
-| `POST` | `/api/inputs/gejala` | Upsert monthly symptom input. |
-| `POST` | `/api/inputs/konteks` | Upsert monthly puskesmas context input. |
-| `POST` | `/api/inputs/stok` | Upsert monthly medicine stock input. |
-| `POST` | `/api/inputs/anamnesis` | Create raw anamnesis transcript input. |
-
-### Forecast, LPLPO, Distribution
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/forecast/run` | Run deterministic stock forecast. |
-| `POST` | `/api/forecast/ai/run` | Run hosted AI forecast for current user scope with fallback behavior. |
-| `GET` | `/api/forecast/calendar` | Get forecast calendar state for dashboard workflow. |
-| `GET` | `/api/forecast/runs` | List forecast runs. |
-| `GET` | `/api/forecast/runs/:id/results` | Get forecast result rows. |
-| `POST` | `/api/workflow/demo/run` | Start default hosted AI demo workflow. |
-| `GET` | `/api/workflow/demo/state` | Poll default hosted AI demo workflow state. |
-| `POST` | `/api/workflow/ai/run` | Start hosted AI workflow for selected puskesmas and period. |
-| `GET` | `/api/workflow/ai/state` | Poll selected hosted AI workflow state. |
-| `POST` | `/api/lplpo/generate` | Generate predictive LPLPO rows from latest forecast. |
-| `GET` | `/api/lplpo` | List LPLPO rows, optionally filtered by `puskesmasId` and `periode`. |
-| `GET` | `/api/distribution/ifk/dashboard` | IFK dashboard summary. |
-| `GET` | `/api/distribution/ifk/facilities` | IFK facility delivery context. |
-| `GET` | `/api/distribution/ifk/environment` | IFK environment and route-risk context. |
-| `GET` | `/api/distribution/ifk/decision-history` | IFK approval/rejection history. |
-| `GET` | `/api/distribution/recommendations` | List IFK allocation recommendations. |
-| `GET` | `/api/distribution/recommendations/:id` | Get recommendation detail. |
-| `POST` | `/api/distribution/requests` | Submit medicine request. |
-| `POST` | `/api/distribution/ifk/ai-allocation` | Generate AI allocation recommendation. |
-| `PATCH` | `/api/distribution/recommendations/reorder` | Reorder recommendation priority. |
-| `PATCH` | `/api/distribution/recommendations/:id/items/:itemId` | Edit recommendation item quantity/reason. |
-| `PATCH` | `/api/distribution/recommendations/:id/approve` | Approve recommendation. |
-| `PATCH` | `/api/distribution/recommendations/:id/reject` | Reject recommendation. |
-| `POST` | `/api/distribution/recommendations/:id/rerequest` | Request revision for a recommendation. |
-| `GET` | `/api/distribution/recommendations/:id/tracking` | List shipment tracking events. |
-| `POST` | `/api/distribution/recommendations/:id/tracking/events` | Add shipment tracking event. |
-| `GET` | `/api/distribution/alerts` | List distribution alerts. |
-| `POST` | `/api/distribution/plans` | Create allocation plan. |
-| `GET` | `/api/distribution/plans` | List allocation plans. |
-| `GET` | `/api/distribution/plans/:id` | Get allocation plan. |
-| `PATCH` | `/api/distribution/plans/:id` | Update allocation plan. |
-| `DELETE` | `/api/distribution/plans/:id` | Delete allocation plan. |
-| `POST` | `/api/distribution/plans/:id/simulate` | Simulate route and cold-chain risk. |
+| **Monorepo** | pnpm Workspaces (`pnpm@10.11.0`, Node.js `>= 20`) |
+| **Backend API** | NestJS 10, TypeScript 5, Prisma 5, Swagger / OpenAPI, class-validator |
+| **Database** | PostgreSQL 16 |
+| **Frontend Web** | Next.js 15, React 18, Ant Design 6, `next-intl`, Leaflet & `leaflet.heat`, PWA Service Worker |
+| **Speech Service** | Python 3.12, FastAPI, Uvicorn, FFmpeg |
+| **Auth & Security** | HMAC-signed `maternalink_session` cookie, NestJS Auth/Roles Guards, Next.js middleware |
+| **Testing & CI** | Jest, Supertest, GitHub Actions (CI build checks + VPS deployment) |
+| **Containers** | Docker Compose (local), Podman Compose + GHCR + Caddy reverse proxy (production) |
+
+---
 
 ## Architecture
 
-### Backend Flow
+### Runtime Architecture
 
 ```mermaid
 flowchart LR
-  A["Master puskesmas, medicine, condition, symptom data"] --> B["Monthly clinical, context, and stock inputs"]
-  B --> C["Deterministic or hosted AI forecast"]
-  C --> D["Medicine demand prediction"]
-  D --> E["Predictive LPLPO"]
-  E --> F["IFK allocation recommendation"]
-  F --> G["Approve, reject, or request revision"]
-  G --> H["Shipment tracking and route risk alerts"]
+  Browser["Browser (PWA / Web)"] --> Web["Next.js Web App"]
+  Web -->|"/api/* rewrite in production"| API["NestJS REST API"]
+  Swagger["Swagger / API Client"] --> API
+  API --> Prisma["Prisma ORM"]
+  Prisma --> DB[("PostgreSQL 16")]
+  API --> AI["Hosted MaternaLink AI\n(Layers 0, 1, 2)"]
+  API --> STT["Speech STT Service\n(FastAPI)"]
+  API --> Weather["Open-Meteo API"]
 ```
 
-### API Runtime
+### Operational Flow
 
 ```mermaid
 flowchart LR
-  A["Browser"] --> B["Next.js app"]
-  B -->|"/api/* rewrite in production"| C["NestJS Controller"]
-  D["Swagger / direct API client"] --> C
-  C --> E["Service layer"]
-  E --> F["Prisma Client"]
-  F --> G[("PostgreSQL")]
-  E --> H["Hosted MaternaLink AI"]
-  E --> I["Speech STT service"]
-  E --> J["Open-Meteo forecast API"]
+  A["Master Data\n(Puskesmas, Medicine, Conditions)"] --> B["Clinical & Stock Inputs\n(ANC, Voice STT, Monthly Stock)"]
+  B --> C["Demand Forecast\n(Hosted AI or Local Fallback)"]
+  C --> D["Predictive LPLPO"]
+  D --> E["IFK Allocation Recommendations"]
+  E --> F["Review, Reorder & Approve"]
+  F --> G["Shipment Tracking & Weather Risk Alerts"]
 ```
 
-### ERD Diagram
+<details>
+<summary><strong>Database ERD & Prisma Schema Diagrams</strong> (click to expand)</summary>
+
+#### Entity-Relationship Diagram
 
 ```mermaid
 erDiagram
@@ -471,7 +150,7 @@ erDiagram
   DISTRIBUTION_RECOMMENDATION ||--o{ SHIPMENT_TRACKING_EVENT : tracks
 ```
 
-### Prisma Schema Overview
+#### Prisma Schema Overview
 
 ```mermaid
 classDiagram
@@ -661,69 +340,308 @@ classDiagram
   DistributionRecommendation "1" --> "many" ShipmentTrackingEvent
 ```
 
-## Demo Flow
+</details>
 
-Recommended demo order:
+---
 
-1. Login as `admin/password123` and verify users, health centers, medicine, and facility profiles under `/admin`.
-2. Logout, then login as `bidan/password123`.
-3. Open `/patients/new/manual`.
-4. Register patient and confirm patient enters `/queue`.
-5. Call patient, open `/queue/examination`, and save examination.
-6. Open `/forecast-calendar` and run the AI workflow.
-7. Open `/medicine-needs` and verify LPLPO rows.
-8. Logout or open a fresh session, then login as `ifk/password123`.
-9. Open `/ifk/recommendations`.
-10. Drag a recommendation row or use move buttons; order persists through the API.
-11. Edit quantity with reason, then approve, reject, or request revision.
-12. Add tracking events and inspect the shipment timeline from the tracking modal.
+## Repository Structure
 
-## Testing
-
-Run API e2e tests:
-
-```bash
-pnpm run test:e2e
+```text
+.
+├── .github/
+│   ├── ISSUE_TEMPLATE/          # Bug report & feature request templates
+│   ├── workflows/
+│   │   ├── ci.yml               # PR & push build/syntax checks
+│   │   └── deploy-vps.yml       # GHCR build & Podman VPS deployment
+│   └── pull_request_template.md
+├── apps/
+│   ├── api/                     # NestJS REST API, Prisma schema, migrations, seed & e2e tests
+│   └── web/                     # Next.js 15 dashboard, i18n, PWA assets & UI components
+├── services/
+│   └── speech-stt/              # Python FastAPI speech-to-text microservice
+├── Dockerfile                   # Multi-stage API Docker build
+├── docker-compose.yml           # Local full-stack development environment
+├── podman-compose.prod.yml      # Production container composition
+├── .env.example                 # Root shared environment template
+├── package.json                 # Root workspace scripts & engine constraints
+├── pnpm-workspace.yaml
+├── CONTRIBUTING.md
+└── SECURITY.md
 ```
 
-The e2e suite expects the database to be reachable and seeded with demo data.
+---
 
-Build both apps:
+## Quick Start
+
+### Option 1: Docker Compose (Recommended)
+
+**Prerequisites:** Docker Desktop
 
 ```bash
-pnpm run build
+docker compose up --build
 ```
+
+This starts PostgreSQL (`55432`), API (`3001`), Web (`3000`), and Speech STT (`8002`), runs Prisma migrations automatically, and seeds demo data (`RUN_SEED=true`).
+
+```bash
+# Stop containers
+docker compose down
+
+# Reset database volume and rebuild cleanly
+docker compose down -v && docker compose up --build
+```
+
+### Option 2: Local Development
+
+**Prerequisites:** Node.js `>= 20`, pnpm `10.11.0`, Docker Desktop (for PostgreSQL)
+
+1. **Install dependencies:**
+
+   ```bash
+   pnpm install
+   ```
+
+2. **Create environment files from templates:**
+
+   ```bash
+   # macOS / Linux / Git Bash
+   cp .env.example .env
+   cp apps/api/.env.example apps/api/.env
+   cp apps/web/.env.example apps/web/.env
+   ```
+
+   ```powershell
+   # Windows PowerShell
+   Copy-Item .env.example .env
+   Copy-Item apps/api/.env.example apps/api/.env
+   Copy-Item apps/web/.env.example apps/web/.env
+   ```
+
+3. **Start PostgreSQL and prepare the database:**
+
+   ```bash
+   docker compose up -d postgres
+   pnpm run prisma:generate
+   pnpm run prisma:deploy
+   pnpm run prisma:seed
+   ```
+
+4. **Start API and Web dev servers:**
+
+   ```bash
+   pnpm run dev
+   ```
+
+   Or run individually: `pnpm run dev:api` and `pnpm run dev:web`.
+
+---
+
+## Demo Accounts & Walkthrough
+
+All seeded demo users use the password **`password123`**:
+
+| Username | Role | Landing Route |
+|---|---|---|
+| `admin` | `SUPER_ADMIN` | `/admin` |
+| `bidan` | `BIDAN_PUSKESMAS` | `/dashboard` |
+| `ifk` | `IFK_ADMIN` | `/ifk` |
+
+### Suggested Walkthrough
+1. Sign in as `admin` to review users, health centers, medicines, and facility profiles under `/admin`.
+2. Sign in as `bidan` to register a patient (`/patients/new/manual`), call them from `/queue`, record an ANC examination (`/queue/examination`), run the AI workflow (`/forecast-calendar`), and inspect predictive LPLPO rows (`/medicine-needs`).
+3. Sign in as `ifk` to review allocation recommendations (`/ifk/recommendations`), drag-and-drop priorities, adjust quantities with reasons, approve/reject or request revisions, and track shipment events.
+
+---
+
+## Environment Variables
+
+Process environment variables take precedence over `.env` files. The API also reads shared values from the root `.env`. Never commit real secrets.
+
+### API (`apps/api/.env`)
+
+| Variable | Required | Default | Description |
+|---|:---:|---|---|
+| `DATABASE_URL` | Yes | `postgresql://maternalink:maternalink@localhost:55432/maternalink?schema=public` | Prisma PostgreSQL connection string |
+| `JWT_SECRET` | Prod | dev fallback | Secret key used to sign `maternalink_session` cookies |
+| `PORT` | No | `3001` | NestJS HTTP port |
+| `RUN_SEED` | No | `true` | Runs Prisma seed on container startup when `true` |
+| `WEB_ORIGIN` | No | `http://localhost:3000` | Allowed CORS origin for credentialed requests |
+| `SESSION_COOKIE_SECURE` | No | `false` | Set `true` only when served over HTTPS |
+| `AI_MODE` | No | `remote` | `remote` calls hosted AI API; `fallback` uses local deterministic logic |
+| `AI_SERVICE_BASE_URL` | No | `https://azrilfahmiardi-maternalink-ai.hf.space` | Hosted MaternaLink AI base URL |
+| `AI_SERVICE_TIMEOUT_MS` | No | `30000` | Timeout (ms) for health, Layer 0, and Layer 1 calls |
+| `AI_LAYER2_TIMEOUT_MS` | No | `600000` | Timeout (ms) for Layer 2 allocation calls |
+| `AI_MASTER_AUTO_SYNC` | No | `true` | Enables automatic AI master-data sync on startup/interval |
+| `AI_MASTER_SYNC_INTERVAL_MS` | No | `86400000` | Master-data sync interval (ms) |
+| `OPEN_METEO_FORECAST_URL` | No | `https://api.open-meteo.com/v1/forecast` | Weather forecast API for route risk simulation |
+| `OPEN_METEO_TIMEOUT_MS` | No | `7000` | Open-Meteo request timeout (ms) |
+| `SPEECH_STT_SERVICE_URL` | No | `http://localhost:8002` | Local Python speech-to-text service URL |
+| `SPEECH_STT_TIMEOUT_MS` | No | `600000` | Transcription request timeout (ms) |
+
+### Web (`apps/web/.env`)
+
+| Variable | Required | Default | Description |
+|---|:---:|---|---|
+| `NEXT_PUBLIC_API_BASE_URL` | No | `http://localhost:3001/api` (dev) / `/api` (prod) | Browser-facing API base URL |
+| `API_INTERNAL_BASE_URL` | No | `http://localhost:3001/api` (dev) / `http://api:3001/api` (prod) | Server-side Next.js rewrite target for `/api/:path*` |
+| `JWT_SECRET` | Prod | dev fallback | Must match API `JWT_SECRET` for middleware cookie verification |
+
+---
+
+## Hosted AI & Speech STT Integration
+
+- **Backend-Only AI Calls**: The NestJS API communicates with the hosted MaternaLink AI service (`GET /health`, `POST /api/v1/layer0/extract`, `POST /api/v1/layer1/forecast`, `POST /api/v1/layer2/allocate`). The browser never calls Hugging Face directly.
+- **Resilient Fallbacks**: If `AI_MODE` is not `remote`, or if the remote forecast endpoint fails/times out, Layer 1 forecasting falls back to a deterministic local engine.
+- **Async Layer 2 Jobs**: `/api/workflow/demo/run` and `/api/workflow/ai/run` execute asynchronously; poll `/api/workflow/demo/state` or `/api/workflow/ai/state` for progress.
+- **Voice Examination STT**: Audio captured via `MediaRecorder` is uploaded to `POST /api/speech/transcribe` and proxied to `services/speech-stt` (`STT_MODEL_SIZE=base`).
+  > **Note:** Browsers restrict `getUserMedia` microphone access to secure origins (`https://...` or `localhost`). Use HTTPS in production for voice recording.
+
+---
+
+## Web Routes
+
+| Area | Routes |
+|---|---|
+| **Auth** | `/login` |
+| **Super Admin** | `/admin`, `/admin/users`, `/admin/health-centers`, `/admin/medicines`, `/admin/facility-profiles` |
+| **Puskesmas / Bidan** | `/dashboard`, `/patients`, `/patients/[id]`, `/patients/new`, `/patients/new/manual`, `/queue`, `/queue/examination`, `/forecast-calendar`, `/medicine-needs`, `/medicine-needs/[medicine]`, `/deliveries` |
+| **IFK Warehouse** | `/ifk`, `/ifk/recommendations`, `/ifk/clinics`, `/ifk/environment`, `/ifk/decision-history` |
+
+---
+
+## API Reference
+
+All endpoints are mounted under the `/api` global prefix. Full interactive schemas are available at `/api/docs`.
+
+<details>
+<summary><strong>Master Data Endpoints</strong></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` / `POST` | `/api/master/puskesmas` | List or create puskesmas master data |
+| `PATCH` / `DELETE` | `/api/master/puskesmas/:id` | Update or delete puskesmas |
+| `GET` / `POST` | `/api/master/obat` | List or create medicine master data |
+| `PATCH` / `DELETE` | `/api/master/obat/:id` | Update or delete medicine |
+| `GET` | `/api/master/kondisi` | List clinical conditions |
+| `GET` | `/api/master/gejala` | List maternal symptoms |
+| `POST` | `/api/master/ai/sync` | Sync master data from hosted AI service |
+| `GET` | `/api/master/ai/sync/status` | Get latest AI master-data sync status |
+
+</details>
+
+<details>
+<summary><strong>Auth, Patients, Queue, Examinations & Speech Endpoints</strong></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/auth/login` | Authenticate and set `maternalink_session` cookie |
+| `POST` | `/api/auth/logout` | Clear session cookie |
+| `GET` | `/api/auth/me` | Return authenticated user profile |
+| `GET` / `POST` | `/api/auth/users` | List or create user accounts |
+| `PATCH` / `DELETE` | `/api/auth/users/:id` | Update or deactivate user account |
+| `GET` / `POST` | `/api/patients` | List or register patient + pregnancy profile |
+| `GET` / `PATCH` / `DELETE` | `/api/patients/:id` | Read, update, or delete patient |
+| `GET` / `POST` | `/api/queue` | List queue entries or enqueue patient |
+| `GET` | `/api/queue/today` | List today's queue |
+| `PATCH` | `/api/queue/:id/status` | Update queue status |
+| `DELETE` | `/api/queue/:id` | Remove queue entry |
+| `GET` / `POST` | `/api/examinations` | List or create ANC examination |
+| `POST` | `/api/examinations/ai/draft` | Generate draft examination fields from transcript |
+| `GET` / `PATCH` / `DELETE` | `/api/examinations/:id` | Read, update, or delete examination |
+| `POST` | `/api/speech/transcribe` | Transcribe uploaded audio via `speech-stt` |
+
+</details>
+
+<details>
+<summary><strong>Monthly Inputs Endpoints</strong></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/inputs/diagnosis` | Upsert monthly diagnosis counts |
+| `POST` | `/api/inputs/gejala` | Upsert monthly symptom counts |
+| `POST` | `/api/inputs/konteks` | Upsert monthly puskesmas context |
+| `POST` | `/api/inputs/stok` | Upsert monthly medicine stock |
+| `POST` | `/api/inputs/anamnesis` | Store raw anamnesis transcript |
+
+</details>
+
+<details>
+<summary><strong>Forecast, Workflow, LPLPO & Distribution Endpoints</strong></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/forecast/run` | Run deterministic stock forecast |
+| `POST` | `/api/forecast/ai/run` | Run hosted AI forecast with automatic fallback |
+| `GET` | `/api/forecast/calendar` | Get forecast calendar workflow state |
+| `GET` | `/api/forecast/runs` | List forecast runs |
+| `GET` | `/api/forecast/runs/:id/results` | Get forecast result rows |
+| `POST` / `GET` | `/api/workflow/demo/run` · `/state` | Start or poll default AI demo workflow |
+| `POST` / `GET` | `/api/workflow/ai/run` · `/state` | Start or poll scoped AI workflow |
+| `POST` / `GET` | `/api/lplpo/generate` · `/api/lplpo` | Generate or list predictive LPLPO rows |
+| `GET` | `/api/distribution/ifk/dashboard` | IFK operational summary |
+| `GET` | `/api/distribution/ifk/facilities` | IFK facility delivery context |
+| `GET` | `/api/distribution/ifk/environment` | IFK weather and route-risk context |
+| `GET` | `/api/distribution/ifk/decision-history` | IFK approval/rejection audit history |
+| `GET` | `/api/distribution/recommendations` | List allocation recommendations |
+| `GET` | `/api/distribution/recommendations/:id` | Get recommendation detail |
+| `POST` | `/api/distribution/requests` | Submit medicine request |
+| `POST` | `/api/distribution/ifk/ai-allocation` | Generate AI allocation recommendation |
+| `PATCH` | `/api/distribution/recommendations/reorder` | Reorder recommendation priorities |
+| `PATCH` | `/api/distribution/recommendations/:id/items/:itemId` | Edit item quantity and justification |
+| `PATCH` | `/api/distribution/recommendations/:id/approve` | Approve recommendation |
+| `PATCH` | `/api/distribution/recommendations/:id/reject` | Reject recommendation |
+| `POST` | `/api/distribution/recommendations/:id/rerequest` | Request revision |
+| `GET` / `POST` | `/api/distribution/recommendations/:id/tracking` · `/events` | List or append shipment tracking events |
+| `GET` | `/api/distribution/alerts` | List distribution alerts |
+| `GET` / `POST` | `/api/distribution/plans` | List or create allocation plans |
+| `GET` / `PATCH` / `DELETE` | `/api/distribution/plans/:id` | Read, update, or delete allocation plan |
+| `POST` | `/api/distribution/plans/:id/simulate` | Simulate route and cold-chain risk |
+
+</details>
+
+---
+
+## Scripts & Testing
+
+| Command | Description |
+|---|---|
+| `pnpm run dev` | Run API and Web dev servers in parallel |
+| `pnpm run dev:api` | Run NestJS API in watch mode |
+| `pnpm run dev:web` | Run Next.js dashboard on port `3000` |
+| `pnpm run build` | Build API and Web production bundles |
+| `pnpm run build:api` | Build API only |
+| `pnpm run build:web` | Build Web only |
+| `pnpm run lint:web` | Run Next.js ESLint checks |
+| `pnpm run start:api` | Start compiled API from `dist` |
+| `pnpm run test:e2e` | Run API end-to-end tests (requires reachable seeded PostgreSQL) |
+| `pnpm run prisma:generate` | Generate Prisma Client |
+| `pnpm run prisma:migrate` | Create/apply Prisma development migration |
+| `pnpm run prisma:deploy` | Apply existing Prisma migrations |
+| `pnpm run prisma:seed` | Seed demo database records |
+
+---
+
+## Production Deployment
+
+Pushes to `main` trigger [`.github/workflows/deploy-vps.yml`](.github/workflows/deploy-vps.yml), which:
+
+1. Builds and pushes `api`, `web`, and `speech-stt` images to **GitHub Container Registry (GHCR)** tagged with the commit SHA and `latest`.
+2. Connects to the VPS over SSH, pulls the commit-tagged images, and runs `podman-compose.prod.yml` (`web` on `41873`, `api` on `41874`, `speech-stt` on `41875`).
+3. Reloads the Caddy reverse proxy to route `/` to Web (`127.0.0.1:41873`) and `/api/*` to API (`127.0.0.1:41874`) over HTTPS.
+
+Production requires `POSTGRES_PASSWORD`, `DATABASE_URL`, and `JWT_SECRET`, with `NEXT_PUBLIC_API_BASE_URL=/api`, `WEB_ORIGIN` aligned to the public HTTPS domain, and `SESSION_COOKIE_SECURE=true`.
+
+---
 
 ## Troubleshooting
 
-### API cannot connect to PostgreSQL
+- **API cannot connect to PostgreSQL**: Verify the container with `docker compose ps postgres`, ensure port `55432` is active, and re-run `pnpm run prisma:deploy && pnpm run prisma:seed`.
+- **Web cannot reach API**: Confirm `apps/web/.env` sets `NEXT_PUBLIC_API_BASE_URL=http://localhost:3001/api` and restart `pnpm run dev:web`.
+- **Stale local Docker state**: Reset volumes and rebuild via `docker compose down -v && docker compose up --build`.
 
-Check that PostgreSQL is running on port `55432`:
+---
 
-```bash
-docker compose ps postgres
-```
+## Contributing & Security
 
-If the database is fresh, run migrations and seed again:
-
-```bash
-pnpm run prisma:migrate -- --name init_normalized_schema
-pnpm run prisma:seed
-```
-
-### Web cannot reach API
-
-Make sure `apps/web/.env` points to API port `3001`:
-
-```text
-NEXT_PUBLIC_API_BASE_URL=http://localhost:3001/api
-```
-
-Then restart `pnpm run dev:web`.
-
-### Need clean local Docker state
-
-```bash
-docker compose down -v
-docker compose up --build
-```
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, commit conventions, and PR guidelines.
+- Read [SECURITY.md](SECURITY.md) for vulnerability reporting and deployment hardening practices.

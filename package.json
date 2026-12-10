@@ -1,7 +1,13 @@
 {
   "name": "maternalink",
   "version": "0.1.0",
+  "description": "Full-stack maternal health operations platform for ANC examination, AI-assisted medicine demand forecasting, LPLPO planning, and IFK distribution.",
   "private": true,
+  "packageManager": "pnpm@10.11.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  },
   "scripts": {
     "dev": "pnpm --parallel --filter @maternalink/api --filter @maternalink/web dev",
     "dev:api": "pnpm --filter @maternalink/api start:dev",
@@ -9,6 +15,7 @@
     "build": "pnpm --filter @maternalink/api build && pnpm --filter @maternalink/web build",
     "build:api": "pnpm --filter @maternalink/api build",
     "build:web": "pnpm --filter @maternalink/web build",
+    "lint:web": "pnpm --filter @maternalink/web lint",
     "start:api": "pnpm --filter @maternalink/api start",
     "test:e2e": "pnpm --filter @maternalink/api test:e2e",
     "prisma:generate": "pnpm --filter @maternalink/api prisma:generate",

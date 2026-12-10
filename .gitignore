@@ -1,19 +1,40 @@
-.worktrees/
+# Dependencies
 node_modules/
+apps/*/node_modules/
 .pnpm-store/
+
+# Build outputs
 dist/
 apps/*/dist/
 apps/*/.next/
-apps/*/node_modules/
-apps/*/tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# Environment files
 .env
+.env.*
+!.env.example
 apps/*/.env
+apps/*/.env.*
+!apps/*/.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Test, logs & local artifacts
+coverage/
+*.log
+output/
+apps/web/output/
+.worktrees/
+.DS_Store
+Thumbs.db
+
+# Local reference documents
+docs/
 DATASET DIAGRAM.pdf
 Master Data.pdf
 Problem Research .pdf
 Rancangan.pdf
-docs/
-output/
-__pycache__/
-*.pyc
-docs
