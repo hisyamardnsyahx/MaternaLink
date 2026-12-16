@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import Button from 'antd/es/button';
 import Typography from 'antd/es/typography';
 import { useEffect, useMemo, useState } from 'react';
@@ -73,9 +74,9 @@ function Topbar({ user }: { user: CurrentUser | null }) {
   return (
     <header className={styles.topbar}>
       <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
-        <a href="/">Home</a>
+        <Link href="/">Home</Link>
         <AppIcon name="chevronRight" width={14} height={14} />
-        <a href={routes.ifkClinics}>Clinic List</a>
+        <Link href={routes.ifkClinics}>Clinic List</Link>
         <AppIcon name="chevronRight" width={14} height={14} />
         <span>Environment Monitoring</span>
       </nav>

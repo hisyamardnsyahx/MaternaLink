@@ -128,11 +128,16 @@ const ta = {
 } satisfies AbstractIntlMessages;
 
 function extendDashboardAndQueue(locale: AbstractIntlMessages, dashboard: Record<string, unknown>, queue: Record<string, unknown>) {
-  const target = locale as Record<string, any>;
-  target.dashboard = { ...en.dashboard, ...(target.dashboard ?? {}), ...dashboard };
-  target.dashboard.alerts = { ...en.dashboard.alerts, ...(target.dashboard.alerts ?? {}), ...((dashboard.alerts as Record<string, unknown>) ?? {}) };
-  target.dashboard.stats = { ...en.dashboard.stats, ...(target.dashboard.stats ?? {}), ...((dashboard.stats as Record<string, unknown>) ?? {}) };
-  target.dashboard.tags = { ...en.dashboard.tags, ...(target.dashboard.tags ?? {}), ...((dashboard.tags as Record<string, unknown>) ?? {}) };
+  const target = locale as Record<string, Record<string, unknown>>;
+  const currentDashboard = (target.dashboard ?? {}) as Record<string, Record<string, unknown>>;
+  target.dashboard = {
+    ...en.dashboard,
+    ...currentDashboard,
+    ...dashboard,
+    alerts: { ...en.dashboard.alerts, ...(currentDashboard.alerts ?? {}), ...((dashboard.alerts as Record<string, unknown>) ?? {}) },
+    stats: { ...en.dashboard.stats, ...(currentDashboard.stats ?? {}), ...((dashboard.stats as Record<string, unknown>) ?? {}) },
+    tags: { ...en.dashboard.tags, ...(currentDashboard.tags ?? {}), ...((dashboard.tags as Record<string, unknown>) ?? {}) },
+  };
   target.queue = { ...en.queue, ...(target.queue ?? {}), ...queue };
 }
 
@@ -168,7 +173,7 @@ extendDashboardAndQueue(ta, {
 }, { pregnancyInfo: 'கர்ப்ப தகவல்', statusDoctor: 'நிலை & மருத்துவர்' });
 
 function extendMedicineTaxonomy(locale: AbstractIntlMessages, labels: Record<string, string>) {
-  const target = locale as Record<string, any>;
+  const target = locale as Record<string, Record<string, unknown>>;
   const taxonomy = {
     tablet: labels.tablet,
     syrup: labels.syrup,

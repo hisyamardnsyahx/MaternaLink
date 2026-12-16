@@ -23,7 +23,7 @@ services:
       DB_PORT: 5432
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
-      WEB_ORIGIN: ${WEB_ORIGIN:-http://172.93.186.62:41873}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:41873}
       AI_SERVICE_BASE_URL: ${AI_SERVICE_BASE_URL:-https://azrilfahmiardi-maternalink-ai.hf.space}
       AI_MODE: ${AI_MODE:-remote}
       AI_SERVICE_TIMEOUT_MS: ${AI_SERVICE_TIMEOUT_MS:-30000}
