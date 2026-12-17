@@ -26,6 +26,12 @@
 
 ---
 
+## UI Preview
+
+![MaternaLink sign-in screen](docs/screenshots/homepage.png)
+
+---
+
 ## Overview
 
 **MaternaLink** unifies maternal healthcare facility operations across **Puskesmas** (community health centers) and **IFK** (district pharmacy warehouses) into a single operational loop—from patient registration and voice-assisted antenatal care (ANC) examination to AI-driven demand forecasting, predictive LPLPO generation, and weather-aware medicine distribution.
